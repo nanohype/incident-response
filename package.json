@@ -93,7 +93,7 @@
     "axios": "^1.20.0",
     "body-parser": "^2.4.0",
     "typedoc": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.10"
     },
     "@hono/node-server": "^2.1.5",
     "gaxios": "^7.3.0"
