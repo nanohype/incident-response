@@ -10,6 +10,8 @@
  *  - Clears the memo on failure so the next request retries.
  */
 
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { GetSecretValueCommand, SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
 import { mockClient } from "aws-sdk-client-mock";
 import "aws-sdk-client-mock-vitest/extend";
@@ -20,6 +22,20 @@ const smMock = mockClient(SecretsManagerClient);
 
 describe("initOtelIfNeeded", () => {
   const ORIGINAL_ENV = { ...process.env };
+  let collector: Server;
+  let collectorUrl: string;
+  // Stand-in OTLP collector for the cases that start a NodeSDK. Shutting a
+  // started SDK down flushes its exporters, and an endpoint that does not
+  // answer leaves that flush in the exporter's retry backoff for most of the
+  // 10 s hook timeout, which makes the next beforeEach time out.
+  beforeAll(async () => {
+    collector = createServer((req, res) => {
+      req.resume();
+      req.on("end", () => res.writeHead(200, { "content-type": "application/json" }).end("{}"));
+    });
+    await new Promise<void>((resolve) => collector.listen(0, "127.0.0.1", resolve));
+    collectorUrl = `http://127.0.0.1:${(collector.address() as AddressInfo).port}/otlp`;
+  });
 
   beforeEach(async () => {
     smMock.reset();
@@ -34,6 +50,7 @@ describe("initOtelIfNeeded", () => {
   afterAll(async () => {
     await __resetOtelInitForTests();
     process.env = ORIGINAL_ENV;
+    await new Promise<void>((resolve) => collector.close(() => resolve()));
   });
 
   it("OTEL-INIT-001: returns false when secret ARN is missing", async () => {
@@ -80,7 +97,7 @@ describe("initOtelIfNeeded", () => {
 
   it("OTEL-INIT-006: memoizes concurrent calls — secret is fetched once per pod", async () => {
     process.env.GRAFANA_CLOUD_OTLP_SECRET_ARN = "arn:test";
-    process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "https://otlp-gateway.example.com/otlp";
+    process.env.OTEL_EXPORTER_OTLP_ENDPOINT = collectorUrl;
     process.env.OTEL_RESOURCE_ATTRIBUTES =
       "service.name=incident-response-staging-webhook,service.version=0.1.0";
     smMock.on(GetSecretValueCommand).resolves({
@@ -95,7 +112,7 @@ describe("initOtelIfNeeded", () => {
 
   it("OTEL-INIT-007: clears the memo on failure so the next request retries", async () => {
     process.env.GRAFANA_CLOUD_OTLP_SECRET_ARN = "arn:test";
-    process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "https://otlp-gateway.example.com/otlp";
+    process.env.OTEL_EXPORTER_OTLP_ENDPOINT = collectorUrl;
 
     smMock.on(GetSecretValueCommand).rejectsOnce(new Error("transient"));
     const first = await initOtelIfNeeded();
