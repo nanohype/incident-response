@@ -57,18 +57,18 @@
     "@linear/sdk": "^104.0.0",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@opentelemetry/api": "^1.10.0",
-    "@opentelemetry/auto-instrumentations-node": "^0.84.0",
-    "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.85.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
     "@opentelemetry/resources": "^3.0.0",
     "@opentelemetry/sdk-metrics": "^3.0.0",
-    "@opentelemetry/sdk-node": "^0.302.0",
+    "@opentelemetry/sdk-node": "^0.303.0",
     "@opentelemetry/semantic-conventions": "^1.40.0",
     "@slack/web-api": "^8.0.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.12",
     "@opentelemetry/context-async-hooks": "^3.0.0",
     "@opentelemetry/core": "^3.0.0",
     "@opentelemetry/sdk-trace": "^3.0.0",
@@ -90,12 +90,12 @@
     "form-data": "^4.0.7",
     "protobufjs": "^7.6.6",
     "qs": "^6.17.2",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "body-parser": "^2.4.0",
     "typedoc": {
-      "minimatch": "^11.0.12"
+      "minimatch": "^11.0.25"
     },
-    "@hono/node-server": "^2.1.11",
+    "@hono/node-server": "^2.2.0",
     "gaxios": "^7.3.1"
   }
 }
