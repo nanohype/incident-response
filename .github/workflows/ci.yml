@@ -373,7 +373,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: v4.3.2
+          version: v4.3.3
       - name: helm lint
         run: helm lint chart
       - name: helm template (every environment, ingress on and off)
@@ -480,7 +480,7 @@ jobs:
           print(f"ok  {checked} DNS egress rule(s) scope to kube-dns, not to a whole namespace")
           EOF
       - name: assert no unfilled sentinels in rendered output
-        uses: nanohype/nanohype/.github/actions/render-assert@3ff92f1fb597aead7a0a67248fb9ebbdbcff2f8a # main
+        uses: nanohype/nanohype/.github/actions/render-assert@871debb083aa5bafca680341674ebf10d623c278 # main
         with:
           manifests: rendered
 

@@ -44,7 +44,7 @@ jobs:
         run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Assume the eval role
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
         with:
           role-to-assume: ${{ secrets.AWS_EVAL_ROLE_ARN }}
           aws-region: ${{ vars.EVAL_REGION || 'us-east-1' }}
